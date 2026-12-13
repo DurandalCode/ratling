@@ -1,0 +1,10 @@
+{
+  "id": "gatling_qev_reprint",
+  "title": "Gatling QEV v4.6 reprint: rear plug (relief beyond R 15.5, spigot +1.5) and flat-faced seat ring",
+  "generator": "gatling/fat_coax_qev.py",
+  "export": "exports/gatling_fat_coax_qev",
+  "parts": [
+    {"file": "rear_plug.stl", "group": "airtight", "filament": "pla", "brim": 5, "allow_overhang": 480, "project": "gatling_qev_reprint_airtight"},
+    {"file": "seat_ring.stl", "group": "airtight", "filament": "pla", "brim": 5, "allow_overhang": 480, "project": "gatling_qev_reprint_airtight"}
+  ]
+}
