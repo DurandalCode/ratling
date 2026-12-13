@@ -38,7 +38,10 @@ the rods' force and the sealing band was under-squeezed. Now:
   it was the ring's only footing on the bed (~80 mm2), the face hung 0.3 mm
   over it and the struts 0.9 mm over the gallery, and they printed ragged. Now
   the whole face is the first layer (~1300 mm2). The diaphragm loses its 0.3 mm
-  preload on the seat: the pilot alone closes it.
+  preload on the seat: the pilot alone closes it;
+- the struts' gap over the free diaphragm is a gable (ridge 1.68 mm, flanks at
+  GROOVE_SLOPE) instead of a flat 0.6 mm relief, which printed as a 2.8 mm
+  bridge three layers over the bed.
 Reprint the rear plug and the seat ring; tube, stub, rods and template as they are.
 
 v4.5 diaphragm (2026-11-22, kept below for history): the diaphragm fills the tube's bore (Ø46.4 in
@@ -152,7 +155,10 @@ BEAD_H = 0.4
 CLAMP_R1 = 15.5             # = the v4.1 diaphragm's rim: same squeezed area, same force
 RP_RELIEF = 0.7             # rim gap 1.9 > 1.5 rubber + 0.3 margin (set when the seat stood proud and the face might sag)
 SQUEEZE_TURNS = DIA_T * DIA_SQUEEZE / 0.5    # M3 pitch 0.5: nut turns past snug
-STRUT_RELIEF = 0.6          # struts stand this far off the clamp face over the free diaphragm: the bleed may sit anywhere
+# Struts stand off the free diaphragm (seat land to mouth) so the bleed may sit anywhere. v4.6: the gap under each is a
+# gable, GROOVE_SLOPE up from the seat land and from the clamp ring to a ridge mid-span, so it prints supportless
+# (v4.1..v4.5: a flat 0.6 mm relief, a 2.8 mm bridge three layers over the bed).
+STRUT_ARCH_H = (MOUTH_R - (SEAT_D / 2 + SEAT_LAND)) / 2 * GROOVE_SLOPE   # ridge height, 1.68
 BLEED_D, BLEED_R, BLEED_ANGLE = 1.0, 10.9, 0.0     # was 0.8: as v1.1's, ~0.5 s to charge on the bench
 GROOVE_N, GROOVE_WIDTH, GROOVE_DEPTH = 4, 2.0, 0.6     # pocket floor
 
@@ -341,7 +347,10 @@ sr = sr.fuse(revolve([(seat_r, -SEAT_PROUD), (seat_out_r, -SEAT_PROUD), (seat_ou
                       (sock_out_r, z_sock), (seat_r, z_sock)]))
 for i in range(STRUT_N):
     s = Part.makeBox(ring_out_r - seat_out_r + 0.5, STRUT_W, STRUT_H, V(seat_out_r - 0.5, -STRUT_W / 2, 0))
-    s = s.cut(Part.makeBox(MOUTH_R - seat_out_r, STRUT_W + 2, STRUT_RELIEF, V(seat_out_r, -STRUT_W / 2 - 1, -0.01)))
+    gable = Part.Face(Part.makePolygon([V(seat_out_r, -STRUT_W / 2 - 1, -0.01), V(MOUTH_R, -STRUT_W / 2 - 1, -0.01),
+                                        V((seat_out_r + MOUTH_R) / 2, -STRUT_W / 2 - 1, STRUT_ARCH_H),
+                                        V(seat_out_r, -STRUT_W / 2 - 1, -0.01)])).extrude(V(0, STRUT_W + 2, 0))
+    s = s.cut(gable)
     s.rotate(V(0, 0, 0), Z, 360.0 / STRUT_N * (i + 0.5))
     sr = sr.fuse(s)
 
@@ -526,6 +535,9 @@ groove_dir_ok = (square_wall(rp, _r_probe, rp_stop_z, -1) and square_wall(rp, ch
                  and square_wall(front_cover, _r_probe, fp_stop_z, +1))
 A_clamp = rp.common(revolve([(MOUTH_R, z_f - 0.01), (ring_out_r, z_f - 0.01), (ring_out_r, z_f), (MOUTH_R, z_f)])).Volume / 0.01
 A_clamp_v41 = area(2 * CLAMP_R1) - area(2 * MOUTH_R)
+_band = revolve([(BLEED_R - BLEED_D / 2, 0), (BLEED_R + BLEED_D / 2, 0),
+                 (BLEED_R + BLEED_D / 2, 3.0), (BLEED_R - BLEED_D / 2, 3.0)])
+strut_bleed_gap = sr.common(_band).BoundBox.ZMin if sr.common(_band).Volume > 1e-6 else 3.0
 sr_bed = sr.common(revolve([(0, 0), (ring_out_r + 1, 0), (ring_out_r + 1, 0.01), (0, 0.01)])).Volume / 0.01
 sr_face_flat = sr.common(revolve([(MOUTH_R, 0), (ring_out_r, 0), (ring_out_r, 0.01), (MOUTH_R, 0.01)])).Volume / 0.01
 lip_bearing = F_stub / max(math.pi * (sock_r ** 2 - lip_r ** 2), 1e-6)
@@ -626,6 +638,10 @@ checks = [
      % (_cone_in, _o_free, _cone_out, CH_ID),
      G.single_solid(oring_cone) and _cone_in > _o_free and 2 * spigot_r + 0.05 <= _cone_out < CH_ID
      and math.degrees(math.atan2((_cone_in - _cone_out) / 2, CONE_LEN)) <= 10.0),
+    ("struts gabled over the free diaphragm: ridge %.2f, %.2f mm over the bleed hole R %.1f +- %.1f wherever it"
+     " sits (flat relief: 0.6); flanks %.0f deg from the bed" % (STRUT_ARCH_H, strut_bleed_gap, BLEED_R, BLEED_D / 2,
+                                       math.degrees(math.atan(GROOVE_SLOPE))),
+     strut_bleed_gap >= 0.6 and G.single_solid(sr)),
     ("seat flush with the clamp face: the seat ring's bed face is the seat land and the whole clamp face (%.0f mm2)"
      % sr_bed, abs(sr.BoundBox.ZMin) < 1e-6 and sr_bed >= 0.97 * (area(2 * seat_out_r) - area(SEAT_D) + area(2 * ring_out_r)
                                                                  - area(2 * MOUTH_R))),
