@@ -26,15 +26,19 @@ leaked: its relieved face (1.55 mm over the bed, held only by the four posts)
 printed in the air between them and sagged onto the wide rim, so the rim took
 the rods' force and the sealing band was under-squeezed. Now:
 - the relief moved to the rear plug (its face steps down RP_RELIEF beyond
-  R 15.5); it prints as a top face, and its depth also swallows a seat ring
-  face that sags toward the bed by its 0.3 mm (the seat stands proud);
+  R 15.5); it prints as a top face;
 - no stop: the rods set the squeeze, nuts snug, then ~0.6 turn (0.3 mm);
 - the chamber tube is no longer a spacer between the rear plug's flange and
   the front cover's: the rear plug's spigot is TUBE_GAP longer and its flange
   as much thinner, so the same tube, stub and rods leave a TUBE_GAP gap at the
   cover's flange. Before, the tube and the stub stack were parallel and both
   cut by hand: whichever was longer took the rods, and a tube 0.3 mm long left
-  the diaphragm with no squeeze at all.
+  the diaphragm with no squeeze at all;
+- the seat is flush with the clamp face (SEAT_PROUD 0.3 -> 0): standing proud,
+  it was the ring's only footing on the bed (~80 mm2), the face hung 0.3 mm
+  over it and the struts 0.9 mm over the gallery, and they printed ragged. Now
+  the whole face is the first layer (~1300 mm2). The diaphragm loses its 0.3 mm
+  preload on the seat: the pilot alone closes it.
 Reprint the rear plug and the seat ring; tube, stub, rods and template as they are.
 
 v4.5 diaphragm (2026-11-22, kept below for history): the diaphragm fills the tube's bore (Ø46.4 in
@@ -146,7 +150,7 @@ BEAD_H = 0.4
 # v4.6: no stop. Only the v4.1 band (MOUTH_R..CLAMP_R1) is squeezed, by the rods; beyond it the rear plug's face
 # steps down RP_RELIEF and the rim lies free (v4.5 had this step on the seat ring, printed over air, and it sagged).
 CLAMP_R1 = 15.5             # = the v4.1 diaphragm's rim: same squeezed area, same force
-RP_RELIEF = 0.7             # > the 0.3 squeeze + 0.3 the seat ring's face may sag in print (it stands SEAT_PROUD off the bed)
+RP_RELIEF = 0.7             # rim gap 1.9 > 1.5 rubber + 0.3 margin (set when the seat stood proud and the face might sag)
 SQUEEZE_TURNS = DIA_T * DIA_SQUEEZE / 0.5    # M3 pitch 0.5: nut turns past snug
 STRUT_RELIEF = 0.6          # struts stand this far off the clamp face over the free diaphragm: the bleed may sit anywhere
 BLEED_D, BLEED_R, BLEED_ANGLE = 1.0, 10.9, 0.0     # was 0.8: as v1.1's, ~0.5 s to charge on the bench
@@ -154,7 +158,8 @@ GROOVE_N, GROOVE_WIDTH, GROOVE_DEPTH = 4, 2.0, 0.6     # pocket floor
 
 # Seat ring
 RING_T = 3.0                # clamp ring height
-SEAT_PROUD = 0.3            # the seat stands this far above the clamp face, into the diaphragm (v4.1)
+SEAT_PROUD = 0.0            # v4.6: flush, so the seat ring's whole face is its first layer (v4.1..v4.5: 0.3 into the
+                            # diaphragm; the clamp face then hung 0.3 over the bed and the struts 0.9 over the gallery)
 # O-ring cone: a funnel over the tube's end. The 30 x 3 rings close down its smooth taper and leave it a
 # little under the tube's bore, so they never touch the tube's cut edge. Off again after assembly.
 CONE_LEN, CONE_SLEEVE, CONE_WALL, CONE_STEP = 25.0, 10.0, 2.0, 0.05   # step: under the bore, over the plugs' spigots
@@ -521,6 +526,7 @@ groove_dir_ok = (square_wall(rp, _r_probe, rp_stop_z, -1) and square_wall(rp, ch
                  and square_wall(front_cover, _r_probe, fp_stop_z, +1))
 A_clamp = rp.common(revolve([(MOUTH_R, z_f - 0.01), (ring_out_r, z_f - 0.01), (ring_out_r, z_f), (MOUTH_R, z_f)])).Volume / 0.01
 A_clamp_v41 = area(2 * CLAMP_R1) - area(2 * MOUTH_R)
+sr_bed = sr.common(revolve([(0, 0), (ring_out_r + 1, 0), (ring_out_r + 1, 0.01), (0, 0.01)])).Volume / 0.01
 sr_face_flat = sr.common(revolve([(MOUTH_R, 0), (ring_out_r, 0), (ring_out_r, 0.01), (MOUTH_R, 0.01)])).Volume / 0.01
 lip_bearing = F_stub / max(math.pi * (sock_r ** 2 - lip_r ** 2), 1e-6)
 fit_wall = fit_body_r - FIT_BORE / 2
@@ -540,9 +546,9 @@ checks = [
     ("seat ring's clamp face flat from the mouth to the OD (%.0f mm2 of %.0f)"
      % (sr_face_flat, area(2 * ring_out_r) - area(2 * MOUTH_R)),
      sr_face_flat >= 0.97 * (area(2 * ring_out_r) - area(2 * MOUTH_R))),
-    ("squeezed band R %.1f..%.1f on the rear plug only: %.0f mm2 <= v4.1's %.0f; rim gap %.2f > %.1f + %.1f sag"
-     % (MOUTH_R, CLAMP_R1, A_clamp, A_clamp_v41, t_c + RP_RELIEF, DIA_T, SEAT_PROUD),
-     A_clamp <= A_clamp_v41 * 1.02 and t_c + RP_RELIEF > DIA_T + SEAT_PROUD
+    ("squeezed band R %.1f..%.1f on the rear plug only: %.0f mm2 <= v4.1's %.0f; rim gap %.2f > %.1f + %.1f"
+     % (MOUTH_R, CLAMP_R1, A_clamp, A_clamp_v41, t_c + RP_RELIEF, DIA_T, 0.3),
+     A_clamp <= A_clamp_v41 * 1.02 and t_c + RP_RELIEF > DIA_T + 0.3
      and BEAD_R + BEAD_W[0] / 2 < CLAMP_R1 - 0.5),
     ("chamber tube no spacer: %.1f mm short of the cover's flange, rear end on the plug's flange; rings inside it"
      % TUBE_GAP,
@@ -620,7 +626,9 @@ checks = [
      % (_cone_in, _o_free, _cone_out, CH_ID),
      G.single_solid(oring_cone) and _cone_in > _o_free and 2 * spigot_r + 0.05 <= _cone_out < CH_ID
      and math.degrees(math.atan2((_cone_in - _cone_out) / 2, CONE_LEN)) <= 10.0),
-    ("seat proud of the clamp face, < half the diaphragm", 0 < SEAT_PROUD < DIA_T / 2),
+    ("seat flush with the clamp face: the seat ring's bed face is the seat land and the whole clamp face (%.0f mm2)"
+     % sr_bed, abs(sr.BoundBox.ZMin) < 1e-6 and sr_bed >= 0.97 * (area(2 * seat_out_r) - area(SEAT_D) + area(2 * ring_out_r)
+                                                                 - area(2 * MOUTH_R))),
 ]
 
 report = [
