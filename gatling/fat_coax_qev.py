@@ -20,7 +20,24 @@ Run inside FreeCAD / freecadcmd:
 Exports: exports/gatling_fat_coax_qev/
 Library: set GATLING_FAT_COAX_LIBRARY = True before exec.
 
-v4.5 diaphragm (2026-11-22): the diaphragm fills the tube's bore (Ø46.4 in
+v4.6 diaphragm (2026-12-13): still the full-bore disc (Ø46.4 in Ø47), but
+plain: no stop posts, no notches, and the seat ring's clamp face is flat. v4.5
+leaked: its relieved face (1.55 mm over the bed, held only by the four posts)
+printed in the air between them and sagged onto the wide rim, so the rim took
+the rods' force and the sealing band was under-squeezed. Now:
+- the relief moved to the rear plug (its face steps down RP_RELIEF beyond
+  R 15.5); it prints as a top face, and its depth also swallows a seat ring
+  face that sags toward the bed by its 0.3 mm (the seat stands proud);
+- no stop: the rods set the squeeze, nuts snug, then ~0.6 turn (0.3 mm);
+- the chamber tube is no longer a spacer between the rear plug's flange and
+  the front cover's: the rear plug's spigot is TUBE_GAP longer and its flange
+  as much thinner, so the same tube, stub and rods leave a TUBE_GAP gap at the
+  cover's flange. Before, the tube and the stub stack were parallel and both
+  cut by hand: whichever was longer took the rods, and a tube 0.3 mm long left
+  the diaphragm with no squeeze at all.
+Reprint the rear plug and the seat ring; tube, stub, rods and template as they are.
+
+v4.5 diaphragm (2026-11-22, kept below for history): the diaphragm fills the tube's bore (Ø46.4 in
 Ø47), so it drops in and the bore centres it; the Ø31 one had to be laid into
 the stop lip's pocket 24 mm deep in the tube. The squeeze is set by four stop
 posts at the tube wall instead of the full stop lip; they pass through four
@@ -121,22 +138,16 @@ MOUTH_CHAMFER = 1.0         # pocket edge, rear plug side
 LIFT = 2.9                  # the free annulus is narrow: more stretches the rubber > 30 %
 DIA_T = 1.5
 DIA_SQUEEZE = 0.20          # set by the seat ring's stop lip
-DIA_EDGE_CLEAR = 0.30       # v4.5: diaphragm in the tube's bore, per side (the squeeze bulges the rim out)
-DIA_R = CH_ID / 2 - DIA_EDGE_CLEAR    # v4.5: fills the bore (v4.1: 15.5 inside the stop lip; v4: 17.4 on pins)
+DIA_EDGE_CLEAR = 0.30       # v4.5: diaphragm in the tube's bore, per side
+DIA_R = CH_ID / 2 - DIA_EDGE_CLEAR    # v4.5 / v4.6: fills the bore (v4.1: 15.5 inside the stop lip; v4: 17.4 on pins)
 BEAD_R = 13.2
 BEAD_W = (0.9, 0.4)         # base, top
 BEAD_H = 0.4
-# v4.5: stop posts on the seat ring at the tube wall, through notches in the diaphragm's rim, land on the
-# rear plug's face and set the squeeze (v4.1: a full stop lip outside a Ø31 diaphragm).
-POST_N, POST_W, POST_R0 = 4, 8.0, 20.5      # count, chord width, inner radius (out to the ring's OD)
-POST_ANGLES = tuple(360.0 / POST_N * i for i in range(POST_N))   # 0, 90, ...: the bleed at 0 sits between struts
-NOTCH_CLEAR = 0.3           # diaphragm notch round each post, per side
-POST_PRELOAD = 600.0        # N, rods tightened by hand: the posts carry it (pressure pulls the stack apart)
-# v4.5: squeeze only the v4.1 band (MOUTH_R..CLAMP_R1); outside it the seat ring's face steps back, so the wide
-# rim only centres the diaphragm. Squeezed all over, the band would need >4x the force and the posts never land.
+# v4.6: no stop. Only the v4.1 band (MOUTH_R..CLAMP_R1) is squeezed, by the rods; beyond it the rear plug's face
+# steps down RP_RELIEF and the rim lies free (v4.5 had this step on the seat ring, printed over air, and it sagged).
 CLAMP_R1 = 15.5             # = the v4.1 diaphragm's rim: same squeezed area, same force
-CLAMP_RELIEF = 0.35         # face step beyond it: > the 0.3 squeeze, the rim lies free; the face stays
-                            # < 1.6 mm over the bed (t_c + 0.35 = 1.55), so it prints as a first-layer bridge
+RP_RELIEF = 0.7             # > the 0.3 squeeze + 0.3 the seat ring's face may sag in print (it stands SEAT_PROUD off the bed)
+SQUEEZE_TURNS = DIA_T * DIA_SQUEEZE / 0.5    # M3 pitch 0.5: nut turns past snug
 STRUT_RELIEF = 0.6          # struts stand this far off the clamp face over the free diaphragm: the bleed may sit anywhere
 BLEED_D, BLEED_R, BLEED_ANGLE = 1.0, 10.9, 0.0     # was 0.8: as v1.1's, ~0.5 s to charge on the bench
 GROOVE_N, GROOVE_WIDTH, GROOVE_DEPTH = 4, 2.0, 0.6     # pocket floor
@@ -158,9 +169,10 @@ SP_BORE = 18.0              # through the spigot (seat Ø16)
 SP_LAND0, SP_LAND1 = 1.0, 2.5
 
 # Rear plug
-RP_SPIGOT = 24.0            # inside the chamber tube
+TUBE_GAP = 1.5              # v4.6: chamber tube short of the front cover's flange: the stack, not the tube, takes the rods
+RP_SPIGOT = 24.0 + TUBE_GAP # inside the chamber tube
 RP_GROOVE_WALL = 15.0       # groove's rear (square) wall behind the front face
-RP_FLANGE_T = 4.0
+RP_FLANGE_T = 4.0 - TUBE_GAP   # v4.6: thinner by the gap, so the ears, rods and pack plate stay where they were
 G18_TAP_D, G18_TAP_DEPTH = 8.8, 8.0
 PILOT_D = 4.0
 
@@ -174,7 +186,7 @@ FP_SLEEVE = 12.0
 
 PACK_PITCH = 68.0            # six around
 
-# Drilling template (v4.5): the diaphragm's own outline, notches included, with a guide per hole.
+# Drilling template: a disc of the diaphragm's own Ø with a guide per hole (v4.6: Ø46.4, no notches).
 # Rubber on a scrap board, template on top: cut round it, drill through the guide.
 JIG_GUIDE_CLEAR = 0.15
 JIG_GUIDE_T = 3.0
@@ -313,6 +325,8 @@ for i in range(GROOVE_N):
     g.rotate(V(0, 0, 0), Z, 360.0 / GROOVE_N * i + 45)
     pilot_cuts.append(g)
 pilot_cuts += [cyl(TIE_HOLE, z_ry - 1, z_rp + 1, *at(TIE_R, a)[:2]) for a in TIE_ANGLES]
+pilot_cuts.append(revolve([(CLAMP_R1, z_f - RP_RELIEF), (spigot_r + 1, z_f - RP_RELIEF), (spigot_r + 1, z_f + 1),
+                           (CLAMP_R1, z_f + 1)]))     # v4.6: the face steps down beyond the clamp band
 rp = rp.cut(G.fuse_all([rp_groove] + pilot_cuts))
 rp = rp.removeSplitter()
 
@@ -327,17 +341,7 @@ for i in range(STRUT_N):
     sr = sr.fuse(s)
 
 
-def post_sector(r0, r1, w, a, z0, z1):
-    """Block between radii r0..r1 (r1 an arc), chord width w, centred on angle a."""
-    b = Part.makeBox(r1 + 1 - r0, w, z1 - z0, V(r0, -w / 2, z0)).common(cyl(2 * r1, z0, z1))
-    b.rotate(V(0, 0, 0), Z, a)
-    return b
-
-
-stop_posts = G.fuse_all([post_sector(POST_R0, ring_out_r, POST_W, a, -t_c, 0.01) for a in POST_ANGLES])
-sr = sr.fuse(stop_posts)                       # v4.5: stop posts (v4.1: a full stop lip)
-sr = sr.cut(revolve([(CLAMP_R1, -0.01), (ring_out_r + 1, -0.01), (ring_out_r + 1, CLAMP_RELIEF), (CLAMP_R1, CLAMP_RELIEF)])
-            .cut(G.fuse_all([post_sector(POST_R0, ring_out_r + 1, POST_W, a, -1, CLAMP_RELIEF + 1) for a in POST_ANGLES])))
+# v4.6: the clamp face is flat to the OD (v4.5: four stop posts and a relieved face; v4.1: a full stop lip)
 # v4.4: the socket round the barrel, and inside it the spigot (O-ring groove) that goes into the barrel's bore
 sr_cuts = [revolve([(0, -1), (seat_r, -1), (seat_r, z_sh), (SP_BORE / 2, z_sh), (SP_BORE / 2, z_sock + 1), (0, z_sock + 1)]),
            revolve([(sp_r, z_sh), (sock_r, z_sh), (sock_r, z_sock - LEAD_CHAMFER), (sock_r + LEAD_CHAMFER, z_sock + 0.01),
@@ -355,10 +359,8 @@ oring_cone = revolve([(_cone_out / 2, 0), (CH_OD / 2 + 0.15, 0), (CH_OD / 2 + 0.
 
 # ---------------------------------------------------------------- diaphragm (clamped, in place)
 def diaphragm_blank(z0, z1, hole_d):
-    notches = [post_sector(POST_R0 - NOTCH_CLEAR, DIA_R + 1, POST_W + 2 * NOTCH_CLEAR, a, z0 - 1, z1 + 1)
-               for a in POST_ANGLES]
     holes = [cyl(hole_d, z0 - 1, z1 + 1, *at(BLEED_R, BLEED_ANGLE)[:2])]
-    return cyl(2 * DIA_R, z0, z1).cut(G.fuse_all(notches + holes)).removeSplitter()
+    return cyl(2 * DIA_R, z0, z1).cut(G.fuse_all(holes)).removeSplitter()
 
 
 diaphragm = diaphragm_blank(-t_c, 0, BLEED_D)
@@ -385,7 +387,7 @@ probe = cyl(CH_ID, 0, probe_end).cut(sr).cut(cyl(SEAT_D, -1, z_sh)).cut(cyl(2 * 
 v_probe = probe.Volume
 z_fp_tip = probe_end + (CHAMBER_V * 1000 - v_probe) / A_annulus
 z_tf = z_fp_tip + FP_SPIGOT
-chamber_len = z_tf - z_te
+chamber_len = z_tf - TUBE_GAP - z_te          # the tube as cut
 z_fs = z_tf + FP_FLANGE_T
 z_fp_end = z_fs + (CH_OD / 2 - fp_out_r) + FP_SLEEVE
 
@@ -466,7 +468,7 @@ pack_grow = TIE_R + max(EAR_R, YOKE_EAR_R) - CH_OD / 2
 tube = lambda od, idd, z0, z1: cyl(od, z0, z1).cut(cyl(idd, z0 - 1, z1 + 1))
 barrel_stub = tube(BARREL_OD, BARREL_ID, z_sh, z_stub_end)
 real_barrel = tube(BARREL_OD, BARREL_ID, z_stop, z_stop + REAL_BARREL_SHOW)
-chamber = tube(CH_OD, CH_ID, z_te, z_tf)
+chamber = tube(CH_OD, CH_ID, z_te, z_tf - TUBE_GAP)
 chamber_air = (cyl(CH_ID, 0, z_fp_tip).cut(sr).cut(cyl(SEAT_D, -1, z_sh)).cut(cyl(BARREL_OD, z_sh, z_fp_tip + 1)))
 chamber_v = chamber_air.Volume / 1000
 
@@ -517,10 +519,9 @@ def square_wall(shape, r, z_sq, side):
 _r_probe = spigot_r - 0.3                      # in the square lip: the outer edge the ring would roll over
 groove_dir_ok = (square_wall(rp, _r_probe, rp_stop_z, -1) and square_wall(rp, ch_root_r + 0.3, rp_stop_z, -1)
                  and square_wall(front_cover, _r_probe, fp_stop_z, +1))
-post_area = stop_posts.common(cyl(CH_ID + 2, z_f, z_f + 0.01)).Volume / 0.01
-A_clamp = sr.common(revolve([(MOUTH_R, 0), (POST_R0 - 0.1, 0), (POST_R0 - 0.1, 0.01), (MOUTH_R, 0.01)])).Volume / 0.01  # squeezing face
-A_clamp_v41 = area(2 * 15.5) - area(2 * MOUTH_R)
-post_on_face = stop_posts.common(cyl(2 * (spigot_r - 0.5), z_f, z_f + 0.01)).Volume / 0.01 / post_area  # rear plug's flat face
+A_clamp = rp.common(revolve([(MOUTH_R, z_f - 0.01), (ring_out_r, z_f - 0.01), (ring_out_r, z_f), (MOUTH_R, z_f)])).Volume / 0.01
+A_clamp_v41 = area(2 * CLAMP_R1) - area(2 * MOUTH_R)
+sr_face_flat = sr.common(revolve([(MOUTH_R, 0), (ring_out_r, 0), (ring_out_r, 0.01), (MOUTH_R, 0.01)])).Volume / 0.01
 lip_bearing = F_stub / max(math.pi * (sock_r ** 2 - lip_r ** 2), 1e-6)
 fit_wall = fit_body_r - FIT_BORE / 2
 module_len = z_fit1 - z_ry
@@ -531,20 +532,23 @@ checks = [
     ("rear plug / diaphragm / seat ring clear (bead and the proud seat aside)",
      G.no_overlap(sr.cut(cyl(2 * seat_out_r + 0.2, -1, 0)), diaphragm) and G.no_overlap(sr, rp) and
      G.no_overlap(rp.cut(cyl(CH_ID + 2, z_f, 1)), diaphragm)),
-    ("stop posts land on the rear plug's face (squeeze %.0f %%, %.0f %% of the post on the flat), through the notches"
-     % (DIA_SQUEEZE * 100, post_on_face * 100),
-     abs(sr.BoundBox.ZMin - z_f) < 1e-6 and G.no_overlap(sr, rp.cut(cyl(2 * BEAD_R + 2, z_f, 1)))
-     and post_on_face >= 0.8),
-    ("diaphragm fills the bore: Ø%.1f in Ø%.1f, notches clear of the posts, posts outside the bead and the pocket"
-     % (2 * DIA_R, CH_ID),
-     G.single_solid(diaphragm) and G.no_overlap(diaphragm, stop_posts) and POST_R0 - NOTCH_CLEAR > BEAD_R + 2
-     and DIA_R < CH_ID / 2 and DIA_R - (POST_R0 - NOTCH_CLEAR) < 3.5),
-    ("squeezed band R %.1f..%.1f only: %.0f mm2 <= v4.1's %.0f; the rim lies free (gap %.2f > %.2f)"
-     % (MOUTH_R, CLAMP_R1, A_clamp, A_clamp_v41, t_c + CLAMP_RELIEF, DIA_T),
-     A_clamp <= A_clamp_v41 * 1.02 and t_c + CLAMP_RELIEF > DIA_T and t_c + CLAMP_RELIEF < 1.6
-     and G.single_solid(sr) and POST_R0 > CLAMP_R1 + 2),
-    ("stop posts bear <= 15 MPa at %.0f N preload (%.0f mm2)" % (POST_PRELOAD, post_area),
-     POST_PRELOAD / post_area <= 15.0),
+    ("no stop: the seat ring stands clear of the rear plug (only the diaphragm between), squeeze %.0f %% by the rods"
+     " (%.1f turn past snug)" % (DIA_SQUEEZE * 100, SQUEEZE_TURNS),
+     sr.BoundBox.ZMin > z_f + 0.5 and G.single_solid(sr) and G.single_solid(rp)),
+    ("diaphragm a plain disc in the bore: Ø%.1f in Ø%.1f, the bleed only" % (2 * DIA_R, CH_ID),
+     G.single_solid(diaphragm) and DIA_R < CH_ID / 2 and len(diaphragm.Faces) == 4),
+    ("seat ring's clamp face flat from the mouth to the OD (%.0f mm2 of %.0f)"
+     % (sr_face_flat, area(2 * ring_out_r) - area(2 * MOUTH_R)),
+     sr_face_flat >= 0.97 * (area(2 * ring_out_r) - area(2 * MOUTH_R))),
+    ("squeezed band R %.1f..%.1f on the rear plug only: %.0f mm2 <= v4.1's %.0f; rim gap %.2f > %.1f + %.1f sag"
+     % (MOUTH_R, CLAMP_R1, A_clamp, A_clamp_v41, t_c + RP_RELIEF, DIA_T, SEAT_PROUD),
+     A_clamp <= A_clamp_v41 * 1.02 and t_c + RP_RELIEF > DIA_T + SEAT_PROUD
+     and BEAD_R + BEAD_W[0] / 2 < CLAMP_R1 - 0.5),
+    ("chamber tube no spacer: %.1f mm short of the cover's flange, rear end on the plug's flange; rings inside it"
+     % TUBE_GAP,
+     abs(chamber.BoundBox.ZMax - (z_tf - TUBE_GAP)) < 1e-6 and abs(chamber.BoundBox.ZMin - z_te) < 1e-6
+     and TUBE_GAP > DIA_T * DIA_SQUEEZE + 1.0 and fp_groove_z[1] <= z_tf - TUBE_GAP - 1.0
+     and rp_groove_z[0] >= z_te + TUBE_GAP + 1.0 and RP_FLANGE_T >= 2.0),
     ("seat %.0f %% of the barrel bore" % (A_seat / A_bore * 100), A_seat >= 0.4 * A_bore),
     ("seat curtain >= 0.7 x seat (lift %.1f: %.0f mm2)" % (LIFT, A_curtain), A_curtain >= 0.7 * A_seat),
     ("chamber annulus round the socket >= 1.3 x the curtain (%.0f vs %.0f mm2)" % (A_sock_annulus, A_curtain),
@@ -624,8 +628,8 @@ report = [
     "  flow path              : seat Ø%.0f (%.0f mm2 = %.0f %% of the Ø%.1f bore), curtain %.0f at lift %.1f,"
     " annulus round the socket %.0f, gallery entry %.0f"
     % (SEAT_D, A_seat, A_seat / A_bore * 100, BARREL_ID, A_curtain, LIFT, A_sock_annulus, A_entry),
-    "  diaphragm              : Ø%.1f x %.1f, free Ø%.1f, squeeze %.0f %% (%d stop posts), stretch %.0f %% at full lift"
-    % (2 * DIA_R, DIA_T, 2 * MOUTH_R, DIA_SQUEEZE * 100, POST_N, dia_strain * 100),
+    "  diaphragm              : Ø%.1f x %.1f, free Ø%.1f, squeeze %.0f %% by the rods (%.1f turn past snug), stretch %.0f %% at full lift"
+    % (2 * DIA_R, DIA_T, 2 * MOUTH_R, DIA_SQUEEZE * 100, SQUEEZE_TURNS, dia_strain * 100),
     "  chamber                : %.0f cm3, tube %.0f x %.1f aluminium, %.0f mm long, %.0f g"
     % (chamber_v, CH_OD, CH_WALL, chamber_len, (area(CH_OD) - area(CH_ID)) * chamber_len * 2.70e-3),
     "  module                 : Ø%.0f (ears %.0f across), %.0f mm long rear plug to fitting tip; stub %.0f mm;"
