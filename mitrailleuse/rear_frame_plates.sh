@@ -1,5 +1,5 @@
 #!/bin/sh
-# Mitrailleuse rear frame -> Bambu Studio project. Manifest: plates/rear_frame.json.
+# Mitrailleuse rear frame v2 -> Bambu Studio projects. Manifest: plates/rear_frame.json (16 and 19).
 #   sh mitrailleuse/rear_frame_plates.sh
 set -e
 cd "$(dirname "$0")/.."

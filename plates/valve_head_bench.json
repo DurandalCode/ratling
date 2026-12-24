@@ -1,0 +1,19 @@
+{
+  "id": "valve_head_bench",
+  "title": "Mitrailleuse bench F: the 19's valve head on four valves, the gun's rear frame on rail stubs",
+  "generator": "mitrailleuse/rear_frame.py",
+  "export": "exports/valve_head_bench",
+  "note": "BENCH = True before exec. The same printed parts as the 19 gun (rear_frame19); the drive's parts from plates/mitrailleuse_drive.json.",
+  "parts": [
+    {"file": "head_plate19.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "valve_plate19.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "retainer19.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "cam_disc19.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "cam_hub.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "trigger_arm.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "bevel_box.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "grip_lever.stl", "group": "strong", "project": "valve_head_bench_strong", "brim": 5},
+    {"file": "grip.stl", "group": "strong", "project": "valve_head_bench_grip", "brim": 5, "support": true},
+    {"file": "bench_foot.stl", "group": "mockup", "project": "valve_head_bench_foot"}
+  ]
+}

@@ -1,31 +1,37 @@
 # -*- coding: utf-8 -*-
 """
-Mitrailleuse concept A: the pilot hoses, one per barrel from the head's pilot fitting to the module's (FreeCAD 1.0).
+Mitrailleuse concept A, v2 (2026-12-24): the pilot hoses, one per barrel from the valve head's A tube to the
+module's pilot fitting (FreeCAD 1.0).
 
-Every port of the firing head (rear_frame.py, bench C's head) has its pilot fitting on the block's top, at
-R (CHARGE_R + RISER_DR), facing the pack; every v4.4 module has its own in the rear plug, facing the head. A PU
-tube 4 x 2.5 joins the two: straight out of each collet for STRAIGHT, and between them an S of two equal arcs in
-the plane through both fittings' axes (the tube's own way of lying when pushed into two facing fittings). The
-gap between the collets is the same for every hose, so the S's radius only depends on how far apart the two
-fittings are across the axis.
+Every valve's A port feeds an L push-in, a PU tube 4 x 2.5 from it bends forward through the valve plate
+(valve_head.py) and leaves its front face A_TAIL proud, at r 92..94 round the axis, toward the pack. Every v4.4
+module has its pilot fitting in the rear plug, facing back at z -55. One tube does both: the hose here is the A
+tube's run from the valve plate's face to the module's collet, laid in the layer between (rear_frame.py sets the
+valve plate's ZV so it fits).
 
-    which port .. ports and modules matched for the least total hose length (Hungarian): a matching of least
-                  total length in the plane never crosses, so the hoses' plan views do not cross either. The
-                  rotor fires the ports in turn, so this also sets the barrels' firing order (listed).
-    room ........ hoses clear of each other, of the other modules' rear plugs, yokes, rods, nuts and fittings,
-                  of the head's other fittings, of the rails, and of a corridor straight up from each quarter's
-                  supply fitting (the supply hoses are not drawn yet; they keep their way out).
-    length ...... each hose's cut length: its centre line plus HOSE_IN in each collet.
+    route ....... in the plane through both ends' axes: forward STRAIGHT, an R_MIN bend inward, a straight run
+                  across at its level, an R_MIN bend forward, STRAIGHT into the collet. Ends closer than 2 R_MIN
+                  across: an S of two arcs (v1's). A run that passes under another hose's module goes a level
+                  lower (LEVEL apart, longest path from the outer ring in): the run clears the other's bend
+                  up. Levels from the start's bend up to the collet's bend down.
+    which valve . valves and modules matched for the least total run (Hungarian): its plan views do not cross.
+                  The rotor fires the valves in turn: this is the barrels' firing order (listed).
+    room ........ hoses clear of each other, of the other modules' rear plugs, rods, nuts and fittings, of the
+                  rails and of the valve plate's face.
+    length ...... each valve's whole pilot run: the A tube inside the head (from in the elbow's collet to its
+                  tail past the plate's face) plus this hose plus HOSE_IN in the module's collet; its volume against bench D's two hoses
+                  (110 and 300 mm, docs/human-todo.md).
 
-Both heads are the real ones: rear_frame.py with HEAD_N = 16 (four quarter blocks) and 19 (blocks of 5 + 5 + 5 + 4),
-the same circle and level, port j at (j + 0.5) x 360 / n. At 19 the centre module is as far from every port as the
-ports' radius, so its hose is the longest whatever the matching, and longer than bench B counts: noted with the
-extra pilot volume, to try on bench B (docs/human-todo.md).
-
+Both guns: HEAD_N 16 (j_rings_4_12) and 19 (g_hex_19), valve_head.py's real A tubes.
 Run inside FreeCAD (or freecadcmd):
     REPO = '/Users/<you>/ratling'
     exec(open(REPO + '/mitrailleuse/pilot_hoses.py').read())
 Prints a report with [OK ] / [FAIL] checks and writes exports/pilot_hoses/ (FCStd, the hose table).
+
+v1 (2026-11, kept below for history; the code is in git): from bench C's nipple head's pilot fittings, which faced
+the pack at R CHARGE_R + RISER_DR, an S of two arcs straight across to each module; the 19's centre hose came
+out longer than bench B's 110 mm.
+
 """
 
 import math
@@ -41,14 +47,16 @@ except NameError:
         REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     except NameError:
         REPO = os.path.expanduser("~/ratling")
-# the rear frame's build (head, plate, drive) and through it the pack frame's, without checks and export
+# the rear frame's levels and the valve head's parts (rear_frame.py up to its drive), for 16 and for 19
 _rf = (open(os.path.join(REPO, "mitrailleuse", "rear_frame.py"), encoding="utf-8").read()
-       .split("\n# ---------------------------------------------------------------- checks")[0])
-HEAD_N = 16
-exec(_rf)
-_rf19 = {"REPO": REPO, "HEAD_N": 19}
-exec(_rf, _rf19)
-HEADS = {"A16": (head, RB), "A19": (_rf19["head"], _rf19["RB"])}
+       .split("\n# ---------------------------------------------------------------- drive parts in the gun")[0])
+RF = {}
+for _n in (16, 19):
+    RF[_n] = {"REPO": REPO, "HEAD_N": _n, "BENCH": False}
+    exec(_rf, RF[_n])
+_pf = RF[16]
+for _k in ("V", "Z", "G", "FV", "LAYOUT", "KEYS", "module_parts", "rails", "plate", "polar", "cyl"):
+    globals()[_k] = _pf[_k]
 
 NAME = "pilot_hoses"
 OUT_DIR = os.path.join(REPO, "exports", NAME)
@@ -56,19 +64,12 @@ OUT_DIR = os.path.join(REPO, "exports", NAME)
 # ---------------------------------------------------------------- parameters
 HOSE = (4.0, 2.5)           # PU tube, OD x ID
 R_MIN = 10.0                # its least bend radius (catalogue, PU 4 x 2.5 at 20 C)
-STRAIGHT = 6.0              # straight out of each collet before it bends
-HOSE_IN = 12.0              # tube pushed into each fitting (typical G1/8 - 4 push-in; check on the bought ones)
+STRAIGHT = 4.0              # straight out of the plate and into the collet, besides the bends
+HOSE_IN = 12.0              # tube pushed into the module's fitting (G1/8 - 4 push-in; check on the bought ones)
+LEVEL = HOSE[0] + 0.6       # runs a level apart pass under each other's bends
 GAP = 0.5                   # hose to hose and to anything else
-NEAR = 10.0                 # look for the closest thing within this of a hose (a farther one reads as "> NEAR")
-BENCH_B_HOSE = 110.0        # the hose head_bench.py counts in the pilot's volume (rotor_timing.py's charge times)
-SUP_CORRIDOR = 12.0         # Ø straight up from each supply fitting
-
-
-
-def head_ports(rb):
-    """Pilot fittings' centres (x, y) on a head, port j at (j + 0.5) x 360 / n."""
-    return [polar(rb["CHARGE_R"] + rb["RISER_DR"], rb["port_ang"](j)) for j in range(rb["N"])]
-
+NEAR = 10.0
+BENCH_D_HOSE = (110.0, 300.0)  # bench D's two pilot hoses, valve's A port to the module
 
 def hungarian(c):
     """Least-cost assignment, rows to columns, of a square cost matrix: column of each row."""
@@ -138,26 +139,82 @@ def tube(wire, z0):
     return s
 
 
+
+
+def run_path(p, z0, m, z1, zl):
+    """Centre line from the plate's face (p, z0) to the module's collet (m, z1), its run across at zl:
+    straight, a bend inward, the run, a bend forward, straight. Returns (wire, length)."""
+    d = math.hypot(m[0] - p[0], m[1] - p[1])
+    e = V((m[0] - p[0]) / d, (m[1] - p[1]) / d, 0)
+    a0, b0 = V(p[0], p[1], z0), V(m[0], m[1], z1)
+    a1, b1 = V(p[0], p[1], zl - R_MIN), V(m[0], m[1], zl + R_MIN)
+    a2, b2 = V(p[0], p[1], zl) + e * R_MIN, V(m[0], m[1], zl) - e * R_MIN
+    k = math.sqrt(0.5)
+    c1, c2 = V(p[0], p[1], zl - R_MIN) + e * R_MIN, V(m[0], m[1], zl + R_MIN) - e * R_MIN
+    m1 = c1 - e * (R_MIN * k) + V(0, 0, R_MIN * k)
+    m2 = c2 + e * (R_MIN * k) - V(0, 0, R_MIN * k)
+    edges = []
+    if a1.z - a0.z > 1e-6:
+        edges.append(Part.LineSegment(a0, a1).toShape())
+    edges += [Part.Arc(a1, m1, a2).toShape()]
+    if d - 2 * R_MIN > 1e-6:
+        edges.append(Part.LineSegment(a2, b2).toShape())
+    edges += [Part.Arc(b2, m2, b1).toShape()]
+    if b0.z - b1.z > 1e-6:
+        edges.append(Part.LineSegment(b1, b0).toShape())
+    return Part.Wire(edges), (a1.z - a0.z) + (b0.z - b1.z) + math.pi * R_MIN + max(0.0, d - 2 * R_MIN)
+
+
+def seg_dist(p, a, b):
+    """Plan distance from point p to the segment a-b."""
+    ax, ay = b[0] - a[0], b[1] - a[1]
+    t = max(0.0, min(1.0, ((p[0] - a[0]) * ax + (p[1] - a[1]) * ay) / (ax * ax + ay * ay)))
+    return math.hypot(p[0] - a[0] - t * ax, p[1] - a[1] - t * ay)
+
+
 # ---------------------------------------------------------------- build
 checks = []
 check = lambda ok, text: checks.append((text, bool(ok)))
 built = {}
-for tag, key in KEYS:
+for (tag, key), n in zip(KEYS, (16, 19)):
+    rf, H = RF[n], RF[n]["H"]
     pts = LAYOUT[key]
-    n = len(pts)
     mods = module_parts(key)
-    hd, rb = HEADS[tag]
-    z_head = Z0 + hd["fittings"].BoundBox.ZMax                     # the head's collets
-    ports = head_ports(rb)
-    assert len(ports) == n
-    a = hungarian([[math.dist(p, q) for q in pts] for p in ports])
-    z_mod = mods[0]["fitting"].BoundBox.ZMin                     # the modules' collets
+    ends = rf["a_ends"]                                          # gun xy of valve j's A tube at the plate's face
+    z0 = rf["z_a_end"]
+    z1 = mods[0]["fitting"].BoundBox.ZMin                         # the modules' collets
+    a = hungarian([[math.dist(p, q) for q in pts] for p in ends])
+    zl_lo, zl_hi = z0 + STRAIGHT + R_MIN, z1 - STRAIGHT - R_MIN
+    # levels: a run that passes the bend up of another hose's module goes LEVEL under it
+    runs = {j: (ends[j], pts[a[j]]) for j in range(n)}
+    under = {j: [k for k in range(n) if k != j and math.dist(*runs[j]) >= 2 * R_MIN and
+                 seg_dist(runs[k][1], *runs[j]) < R_MIN + HOSE[0] + GAP] for j in range(n)}
+    depth = {}
+
+    def dep(j, seen=()):
+        if j not in depth:
+            assert j not in seen, "a loop of runs under each other"
+            depth[j] = 1 + max([dep(k, seen + (j,)) for k in under[j]], default=-1)
+        return depth[j]
+
+    for j in range(n):
+        dep(j)
     hoses = []
-    for j, p in enumerate(ports):
-        w, r, length = hose_path(p, z_head, pts[a[j]], z_mod)
-        hoses.append({"port": j, "module": a[j], "wire": w, "r": r, "len": length, "solid": tube(w, z_head),
-                      "d": math.dist(p, pts[a[j]])})
-    built[tag] = (key, mods, ports, hoses, z_mod, z_head)
+    for j in range(n):
+        p, m = runs[j]
+        d = math.dist(p, m)
+        if d < 2 * R_MIN:                                          # close across: an S of two arcs
+            w, r, L = hose_path(p, z0, m, z1)
+            zl = None
+        else:
+            zl, r = zl_hi - depth[j] * LEVEL, R_MIN
+            w, L = run_path(p, z0, m, z1, zl)
+        segs, _, _ = H["a_path"](j)
+        a_in = sum(Part.Arc(*[V(*q) for q in s[1:]]).toShape().Length if s[0] == "A" else math.dist(s[1], s[2])
+                   for s in segs) + H["ELBOW_COLLET"]           # in the elbow's collet, to the tail's end past the plate
+        hoses.append({"valve": j, "module": a[j], "wire": w, "r": r, "len": L, "zl": zl, "d": d, "a_in": a_in,
+                      "solid": tube(w, z0), "ang": rf["gun_ang"](H["valve_angle"](j))})
+    built[tag] = dict(key=key, mods=mods, hoses=hoses, z0=z0, z1=z1, lv=(zl_lo, zl_hi), depth=max(depth.values()), rf=rf)
 
 # ---------------------------------------------------------------- checks
 wall = lambda s, o: s.distToShape(o)[0]
@@ -170,79 +227,71 @@ def near(a, b):
 
 
 fmt = lambda d: "> %.0f" % NEAR if d >= 1e8 else "%.1f" % d
-rails_all = G.fuse_all(rail_parts)
+vol = lambda L: math.pi / 4 * HOSE[1] ** 2 * L / 1000.0
 lines = []
-for tag, (key, mods, ports, hoses, z_mod, z_head) in built.items():
+for tag, B in built.items():
+    hoses, mods, rf = B["hoses"], B["mods"], B["rf"]
     n = len(hoses)
-    hd, rb = HEADS[tag]
-    head_fit = hd["fittings"].translated(V(0, 0, Z0))
-    sup_xy = rb["GUN"]["sup_xy"]
-    check(sorted(h["module"] for h in hoses) == list(range(n)), "%s: %d ports, %d modules, one hose each" % (tag, n, n))
+    check(sorted(h["module"] for h in hoses) == list(range(n)), "%s: %d valves, %d modules, one hose each" % (tag, n, n))
+    lo = B["lv"][1] - B["depth"] * LEVEL
+    check(lo >= B["lv"][0] - 1e-6, "%s: %d levels of runs, %.1f..%.1f, within the layer's %.1f..%.1f (valve plate's face z"
+          " %.0f, collets z %.1f)" % (tag, B["depth"] + 1, lo, B["lv"][1], B["lv"][0], B["lv"][1], B["z0"], B["z1"]))
     r_min = min(h["r"] for h in hoses)
-    check(r_min >= R_MIN, "%s: tightest bend R %.1f (>= %.0f, PU %g x %g)" % (tag, r_min, R_MIN, HOSE[0], HOSE[1]))
-    d_hh = 1e9
+    check(r_min >= R_MIN - 1e-6, "%s: tightest bend R %.1f (>= %.0f, PU %g x %g); %d S hoses"
+          % (tag, r_min, R_MIN, HOSE[0], HOSE[1], sum(1 for h in hoses if h["zl"] is None)))
+    d_hh, worst = 1e9, ""
     for i, h in enumerate(hoses):
         for g in hoses[i + 1:]:
             if near(h["solid"], g["solid"]):
-                d_hh = min(d_hh, wall(h["solid"], g["solid"]))
-    check(d_hh >= GAP, "%s: hoses %s mm apart at the closest" % (tag, fmt(d_hh)))
-    # everything else: the other modules' rear parts, the head's other fittings (16 only), rails, supply corridors
+                dd = wall(h["solid"], g["solid"])
+                if dd < d_hh:
+                    d_hh, worst = dd, "valves %d and %d" % (h["valve"], g["valve"])
+    check(d_hh >= GAP, "%s: hoses %s mm apart at the closest (%s)" % (tag, fmt(d_hh), worst))
     d_mod = 1e9
     for h in hoses:
         for k, m in enumerate(mods):
             for part in ("rp", "hardware", "fitting"):
-                if k == h["module"] and part in ("fitting", "rp"):
+                if k == h["module"] and part == "fitting":
                     continue
                 if near(h["solid"], m[part]):
                     d_mod = min(d_mod, wall(h["solid"], m[part]))
+    rails_all = G.fuse_all(rails())
     d_rail = min(wall(h["solid"], rails_all) for h in hoses)
-    d_head = 1e9
-    for h in hoses:
-        px, py = ports[h["port"]]
-        others = head_fit.cut(cyl(13.0, z_head - 30, z_head + 1, px, py))
-        d_head = min(d_head, wall(h["solid"], others))
-    corridors = G.fuse_all([cyl(SUP_CORRIDOR, z_head, z_mod, x, y) for x, y in sup_xy])
-    d_sup = min(wall(h["solid"], corridors) for h in hoses)
-    check(min(d_mod, d_rail, d_head, d_sup) >= GAP, "%s: hoses clear of the other modules' plugs, yokes, rods and fittings by"
-          " %s, the rails %.1f, the head's other fittings %.1f, the supply's way up %.1f (%d fittings)"
-          % (tag, fmt(d_mod), d_rail, d_head, d_sup, len(sup_xy)))
-    cut = [h["len"] + 2 * HOSE_IN for h in hoses]
-    over = [h for h, c in zip(hoses, cut) if c > BENCH_B_HOSE]
-    if not over:
-        check(True, "%s: longest hose %.0f mm, within the %.0f mm bench B's pilot volume counts" % (tag, max(cut), BENCH_B_HOSE))
-    else:                   # only the centre module's, which cannot be shorter: noted, for bench B
-        r_p = math.hypot(*ports[0])
-        centre = all(math.hypot(*LAYOUT[key][h["module"]]) < 1.0 for h in over)
-        check(centre, "%s: the only hose over bench B's %.0f mm is the centre module's, %.0f mm: every port is R%.0f off"
-              " it, no matching makes it shorter" % (tag, BENCH_B_HOSE, max(cut), r_p))
-        lines.append("  %s: the centre's hose %.0f mm, +%.2f cm3 in its pilot over bench B's %.0f mm (%.2f cm3): try"
-                     " on bench B" % (tag, max(cut), math.pi / 4 * HOSE[1] ** 2 * (max(cut) - BENCH_B_HOSE) / 1000,
-                                      BENCH_B_HOSE, math.pi / 4 * HOSE[1] ** 2 * BENCH_B_HOSE / 1000))
-    lines.append("  %s: hoses %.0f..%.0f mm cut, %.2f m in all; fittings %.1f mm apart across the axis at most"
-                 % (tag, min(cut), max(cut), sum(cut) / 1000, max(h["d"] for h in hoses)))
+    d_vp = min(wall(h["solid"].cut(cyl(HOSE[0] + 1, B["z0"] - 1, B["z0"] + 1.0, *rf["a_ends"][h["valve"]])), rf["vplate"])
+               for h in hoses)
+    check(min(d_mod, d_rail, d_vp) >= GAP, "%s: hoses clear of the other modules' plugs, rods and fittings by %s, the rails"
+          " %.1f, the valve plate's face %.1f" % (tag, fmt(d_mod), d_rail, d_vp))
+    tot = [h["a_in"] + h["len"] + HOSE_IN for h in hoses]
+    lines.append("  %s: hoses %.0f..%.0f mm cut (%.2f m), the whole pilot run valve to module %.0f..%.0f mm, %.2f..%.2f cm3"
+                 " (bench D: %.0f mm %.2f, %.0f mm %.2f cm3)" % (tag, min(h["len"] for h in hoses) + HOSE_IN,
+                                                                 max(h["len"] for h in hoses) + HOSE_IN,
+                                                                 sum(h["len"] + HOSE_IN for h in hoses) / 1000, min(tot), max(tot),
+                                                                 vol(min(tot)), vol(max(tot)), BENCH_D_HOSE[0], vol(BENCH_D_HOSE[0]),
+                                                                 BENCH_D_HOSE[1], vol(BENCH_D_HOSE[1])))
+    check(max(tot) <= BENCH_D_HOSE[1], "%s: the longest pilot run %.0f mm, within bench D's long hose (%.0f mm): bench D's"
+          " two shots bracket every barrel" % (tag, max(tot), BENCH_D_HOSE[1]))
 
 report = [
-    "Mitrailleuse concept A: pilot hoses, the head's fittings (z %.1f) to the modules' (z %.1f)" % (built["A16"][5],
-                                                                                                built["A16"][4]),
-    "  PU %g x %g, %.0f straight out of each collet, an S of two arcs between, %.0f in each fitting; ports matched to"
-    " modules for the least total length" % (HOSE[0], HOSE[1], STRAIGHT, HOSE_IN),
+    "Mitrailleuse concept A, v2: pilot hoses, the valve plate's face (A tubes, z %.0f) to the modules' collets (z %.1f)"
+    % (built["A16"]["z0"], built["A16"]["z1"]),
+    "  PU %g x %g: forward, R%.0f inward, across at its level, R%.0f forward, %.0f in the collet; valves matched to modules"
+    " for the least total run" % (HOSE[0], HOSE[1], R_MIN, R_MIN, HOSE_IN),
 ] + lines + ["  [%s] %s" % ("OK " if ok else "FAIL", t) for t, ok in checks]
 print("\n".join(report))
 
 # ---------------------------------------------------------------- the hose table
 os.makedirs(OUT_DIR, exist_ok=True)
 table = []
-for tag, (key, mods, ports, hoses, z_mod, z_head) in built.items():
-    pts = LAYOUT[key]
-    table.append("%s (%s)" % (tag, key))
-    table.append("  port  at deg  ->  module  at (x, y)        R bend  cut mm")
-    for h in hoses:
+for tag, B in built.items():
+    pts = LAYOUT[B["key"]]
+    table.append("%s (%s)" % (tag, B["key"]))
+    table.append("  valve  at deg  ->  module  at (x, y)        level z  cut mm  A in head  whole run")
+    for h in B["hoses"]:
         x, y = pts[h["module"]]
-        table.append("  %4d  %6.2f  ->  %6d  (%6.1f, %6.1f)  %6.1f  %6.0f"
-                     % (h["port"], (h["port"] + 0.5) * 360.0 / len(hoses), h["module"], x, y,
-                        min(h["r"], 999.0), h["len"] + 2 * HOSE_IN))
-    order = [h["module"] for h in hoses]
-    table.append("  firing order (modules, as the rotor turns): " + " ".join(str(k) for k in order))
+        table.append("  %5d  %6.1f  ->  %6d  (%6.1f, %6.1f)  %7s  %6.0f  %9.0f  %9.0f"
+                     % (h["valve"], h["ang"], h["module"], x, y, "S" if h["zl"] is None else "%.1f" % h["zl"],
+                        h["len"] + HOSE_IN, h["a_in"], h["a_in"] + h["len"] + HOSE_IN))
+    table.append("  firing order (modules, valve by valve as the rotor turns): " + " ".join(str(h["module"]) for h in B["hoses"]))
 with open(os.path.join(OUT_DIR, "hose_table.txt"), "w") as f:
     f.write("\n".join(table) + "\n")
 with open(os.path.join(OUT_DIR, NAME + "_report.txt"), "w") as f:
@@ -250,37 +299,30 @@ with open(os.path.join(OUT_DIR, NAME + "_report.txt"), "w") as f:
 print("\n".join(table))
 
 # ---------------------------------------------------------------- document
-sc = FV.Scene(NAME)
-FV.STYLES.setdefault("alu", ((0.80, 0.82, 0.86), 0))
-FV.STYLES.setdefault("barrel", ((0.45, 0.46, 0.50), 0))
-SHOW = FV.VIEW_ROT.inverse().multiply(App.Placement(App.Matrix(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)))
+if not globals().get("PILOT_HOSES_LIBRARY"):
+    sc = FV.Scene(NAME)
+    FV.STYLES.setdefault("alu", ((0.80, 0.82, 0.86), 0))
+    SHOW = FV.VIEW_ROT.inverse().multiply(App.Placement(App.Matrix(0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1)))
 
+    def add(group, name, shape, style):
+        s = shape.copy()
+        s.Placement = SHOW.multiply(s.Placement)
+        sc.add(group, name, s, style)
 
-def add(group, name, shape, style, offset=None):
-    s = shape.copy()
-    if offset is not None:
-        s.translate(offset)
-    s.Placement = SHOW.multiply(s.Placement)
-    sc.add(group, name, s, style)
-
-
-T = V(0, 0, Z0)
-try:
-    SHOW_TAG                # which gun the document shows: "A16" or "A19"
-except NameError:
-    SHOW_TAG = "A16"
-key, mods, ports, hoses, z_mod, z_head = built[SHOW_TAG]
-hd = HEADS[SHOW_TAG][0]
-add("Hoses", SHOW_TAG + "_pilot_hoses", G.fuse_all([h["solid"] for h in hoses]), "hose")
-for n_, st in (("blocks", "stator"), ("guide_plates", "plate"), ("rotor", "rotor"), ("gear", "drive")):
-    add("Head", "Head_" + n_, hd[n_], st, offset=T)
-add("Head", "Head_fittings", hd["fittings"], "steel", offset=T)
-add("Head", "Head_plate", hp if SHOW_TAG == "A16" else _rf19["hp"], "frame", offset=T)
-add("Pack", SHOW_TAG + "_rails", Part.makeCompound(rail_parts), "alu")
-add("Pack", SHOW_TAG + "_rear_plate", plate(key, "rear")[0], "frame")
-add("Pack", SHOW_TAG + "_chambers", Part.makeCompound([m["chamber"] for m in mods]), "ghost")
-for style, names in (("stator", ("rp",)), ("steel", ("hardware", "fitting"))):
-    add("Module_rears", SHOW_TAG + "_" + "_".join(names), Part.makeCompound([m[nm] for m in mods for nm in names]), style)
-sc.finish()
-sc.doc.saveAs(os.path.join(OUT_DIR, NAME + ".FCStd"))
-print("written to", OUT_DIR)
+    try:
+        SHOW_TAG            # which gun the document shows: "A16" or "A19"
+    except NameError:
+        SHOW_TAG = "A19"
+    B = built[SHOW_TAG]
+    rf = B["rf"]
+    add("Hoses", SHOW_TAG + "_pilot_hoses", G.fuse_all([h["solid"] for h in B["hoses"]]), "hose")
+    add("Head", "Valve_plate", rf["vplate"], "frame")
+    add("Head", "Valves", Part.makeCompound(rf["valves"]), "stator")
+    add("Head", "A_hoses", Part.makeCompound(rf["a_hoses"]), "hose")
+    add("Pack", SHOW_TAG + "_rails", Part.makeCompound(rails()), "alu")
+    add("Pack", SHOW_TAG + "_rear_plate", plate(B["key"], "rear")[0], "frame")
+    for style, names in (("stator", ("rp",)), ("steel", ("hardware", "fitting"))):
+        add("Module_rears", SHOW_TAG + "_" + "_".join(names), Part.makeCompound([m[nm] for m in B["mods"] for nm in names]), style)
+    sc.finish()
+    sc.doc.saveAs(os.path.join(OUT_DIR, NAME + ".FCStd"))
+    print("written to", OUT_DIR)

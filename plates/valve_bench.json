@@ -1,0 +1,12 @@
+{
+  "id": "valve_bench",
+  "title": "Mitrailleuse valve bench D: one 3/2 valve and a hand slider",
+  "generator": "mitrailleuse/valve_bench.py",
+  "export": "exports/valve_bench",
+  "parts": [
+    {"file": "base.stl", "group": "mockup", "project": "valve_bench"},
+    {"file": "strap.stl", "group": "mockup", "project": "valve_bench"},
+    {"file": "slider.stl", "group": "mockup", "project": "valve_bench"},
+    {"file": "keeper.stl", "group": "mockup", "count": 2, "project": "valve_bench"}
+  ]
+}

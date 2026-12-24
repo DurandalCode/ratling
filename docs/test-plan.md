@@ -314,3 +314,75 @@ the plate tunnel, the 8 mm bend or the header.
    real cap is high and the slider bottoms without switching, file the pad.
    If it is low and 2.0 does not switch, tape the pad. Write how far off
    the drawing was.
+
+## Mitrailleuse drive, bench E — crank, clutch, stop, one volley a pull
+
+*Test article: `mitrailleuse/drive.py`* (`plates/mitrailleuse_drive.json`).
+Bench C's drive without its nipple block: crank, 1:1 bevels, a slip clutch on
+the layshaft, 15 : 75 to the rotor stack, the stop lever with its pin in the
+stop disc's notches, and the trigger arm coupled to it by a sprung pin that
+the trip cam knocks out once a turn. A cord drum sits where the valve head's
+face cam will bolt, with a step scale for 16 and for 19 under a pointer. No
+air, no valve. Both stop discs are printed; swap them to run 16 and 19.
+The model's numbers to check are in `exports/mitrailleuse_drive/`
+`mitrailleuse_drive_report.txt`. Load on the drum is a weight on a cord:
+1 kg is 0.39 N m at R 40.
+
+0. **Slip.** No load. Trigger held, crank: the rotor turns. Let go: it stops
+   and the crank slips. Set the clutch nut so it does not slip while turning
+   against the heaviest weight below, and read the slipping force at the knob
+   with a spring scale (model: 3.6–7.9 N for button forces 15–40 N).
+1. **Stop on a step.** Let go at random points, 50 times, slow and fast: every
+   stop puts a mark of the scale under the pointer, never between. Note if the
+   pin ever skips a notch at full crank speed (~1 turn/s).
+1a. **One volley a pull.** Hold the trigger and crank: the rotor stops at home
+   (the wide mark) after one turn with the trigger still held, the crank
+   slipping. Let go, pull again: one more turn. 20 volleys slow and fast, plus
+   a few with the crank jerked into the stop. Then let go half-way, pull again:
+   it finishes to home and stops, never runs past into a second turn. Watch the
+   step before home with the trigger let go: the push pin is free, the cam
+   stands off it (model: 2.4 deg on 19, 5.9 on 16).
+2. **Load.** Weights 2, 3.5 and 5.5 kg on the cord (0.78, 1.37, 2.16 N m: the
+   rotor torque for 15, 25 and 40 N on a button, 19 barrels). At each: knob
+   force while turning (model 2.3 / 3.8 / 6.1 N), trigger force with the rotor
+   stopped (model up to 9.3 N), and 1 and 1a again.
+3. **Thrust.** Nothing rubs or tilts: the stack runs true between its collars,
+   the gear does not lift at the trip, the bevels do not climb out of mesh.
+4. **Life.** 1000 steps by crank with stops in between, half of them loaded;
+   then 1 and 1a again. Look at the notches and the stop pin for wear.
+
+## Mitrailleuse head, bench F — the valve head on four valves, the gun's rear frame
+
+*Test article: `mitrailleuse/rear_frame.py` with `BENCH = True`*
+(`plates/valve_head_bench.json`, the drive's parts from
+`plates/mitrailleuse_drive.json`). The 19 gun's rear frame as it is: the
+printed valve plate with its cage, retainer, face cam on its hub, head
+plate, bevel box, grip with the lever and the supply cock, on four rail
+stubs in a printed foot. Only four valves in the ring: the two the cam
+parks down at home and one either side (valves 18, 0, 1, 2). The modules
+lie beside it on their pilot hoses. Gates bench D (one valve fires a
+module) and bench E (the drive stops on a step and once a pull). The
+model's numbers are in `exports/valve_head_bench/valve_head_bench_report.txt`.
+
+0. **Dry, no air.** Crank with the grip squeezed: every valve's button goes
+   down once a turn, the two parked ones are down at home and the rest up.
+   Let go anywhere: the rotor stops on a step, no button half-way on a ramp
+   (model: 4.8 mm to the ramp at home, every stop clear with the stop's 1.7
+   deg of play). Knob force with all four buttons and with none.
+1. **Grip.** Squeeze slowly: the cock's button goes down first (air on, model
+   5.4 deg of the lever), then the rod pulls the stop out (model 25.4 deg,
+   10.4 mm of rod). Finger force at the end (model 29 N with the button at
+   40 N). Let go: the stop drops in and the cock vents.
+2. **One barrel.** One module on valve 0's hose, 2 bar. Squeeze and crank one
+   volley: it fires once, at its valve's turn. Then on valve 1 (parked down at
+   home: it fires as the volley ends, before the stop). Note the shot by ear
+   and the chrono if there is one, against bench D.
+3. **Four barrels.** Four modules on the four valves. One volley a squeeze, 20
+   volleys at slow and fast crank: each fires once, in order, none twice.
+4. **Let go with charges in.** Stop half-way with modules charged ahead: let
+   go of the grip. The cock vents the header through its Ø0.5 jet and every
+   pressed valve's pilot through it: the charged chambers drain without a
+   shot (the nipple head's quiet dump, docs/rotor.md). If one fires, try a
+   Ø0.3 jet.
+5. **Hose length.** The same as 2 with the longest pilot run the guns need:
+   162 mm at 16, 195 mm at 19 from valve to module (`pilot_hoses.py`).

@@ -4,9 +4,10 @@ Mitrailleuse concept A: carried at its centre of gravity, a handle on top, sling
 
 The supports sit on two plates of their own in the pack frame (pack_frame.py), CG_SPAN apart round Z_CG, so the
 load goes straight into the modules' chamber tubes (stiff, 38 x 1.5 aluminium) and from them into the frame's
-rear and front plates; the rails carry none of it. Concept A (mitrailleuse_concepts.py) puts the centre of
-gravity at z 86 (16) / 92 (19), with the head and the muzzle sleeves; both CG plates are set by their grub
-screws, so the pair slides along the rails when the gun's balance changes.
+rear and front plates; the rails carry none of it. rear_frame.py v2 (the head on 3/2 valves, the drive, the
+grip) weighs the gun: centre of gravity at z 26 (16) / 32 (19) bare, 44 / 50 with the muzzle sleeves and the
+casing; the handle's middle at z 50 covers both (2026-12-24, was z 90 on the concept's sketch). Both CG plates
+are set by their grub screws, so the pair slides along the rails when the gun's balance changes.
 
     CG plates ... as the frame's plates (holes round the chamber tubes, rod notches, rail lugs, grub screws),
                   per pack, plus four tabs the same at 16 and 19: on top and underneath one M4 hole each for the
@@ -51,9 +52,10 @@ OUT_DIR = os.path.join(REPO, "exports", NAME)
 Y = V(0, 1, 0)
 
 # ---------------------------------------------------------------- parameters
-Z_CG = 90.0                 # mitrailleuse_concepts.py: 86 at 16, 92 at 19
-CONCEPT_CG = {"A16": 86.0, "A19": 92.0}
-CG_SPAN = 130.0             # between the two CG plates' mid-planes: a hand between the feet
+Z_CG = 50.0                 # rear_frame.py v2's balance: bare gun z 26 / 32, with muzzle sleeves and casing 44 / 50
+BALANCE = {"A16": (26.0, 44.0), "A19": (32.0, 50.0)}   # (bare, with sleeves and casing), rear_frame.py's report
+CG_SPAN = 124.0             # between the two CG plates' mid-planes: a hand between the feet; the rear plate 2 mm
+                            # ahead of the frame's rear plate (z -19.2)
 TAB_W = 36.0                # top and bottom tabs, across x
 TAB_TOP = 123.0             # their outer edge off the axis
 BOLT_Y = 115.0              # M4 across the tab
@@ -181,9 +183,10 @@ for tag, (key, mods, plates) in built.items():
     check(y_grip - top >= HAND_ROOM and z_b - z_a >= HAND_LEN,
           "%s: hand room under the grip %.0f mm (>= %.0f), %.0f mm long (>= %.0f)"
           % (tag, y_grip - top, HAND_ROOM, z_b - z_a, HAND_LEN))
-    check(zc["rear"] < CONCEPT_CG[tag] < zc["front"] and abs(CONCEPT_CG[tag] - Z_CG) <= 10.0,
-          "%s: centre of gravity z %.0f between the CG plates (z %.0f / %.0f), %.0f off the handle's middle"
-          % (tag, CONCEPT_CG[tag], zc["rear"], zc["front"], abs(CONCEPT_CG[tag] - Z_CG)))
+    check(all(z_a <= z <= z_b for z in BALANCE[tag]) and zc["rear"] - PLATE_T / 2 >= z_rp + PLATE_T + 1.0,
+          "%s: centre of gravity z %.0f bare, %.0f with the muzzle sleeves and casing (rear_frame.py), under the grip"
+          " (z %.0f..%.0f); the rear CG plate %.1f mm ahead of the frame's rear plate"
+          % (tag, BALANCE[tag][0], BALANCE[tag][1], z_a, z_b, zc["rear"] - PLATE_T / 2 - z_rp - PLATE_T))
     # carried at G_LOAD: shared by the chamber tubes, two loads on each between the frame's plates
     n = len(mods)
     f_tube = GUN_KG * 9.81 * G_LOAD / n

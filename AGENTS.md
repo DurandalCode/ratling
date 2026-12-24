@@ -3,9 +3,9 @@
 Проп-игрушка (реквизит, не настоящее оружие): многоствольная пневматика низкого давления,
 напечатанная на 3D-принтере, плюс покупные трубы и фитинги. Начиналось
 как поворотный селектор 1 → 25 (`README.md`). Сейчас на общем стволе (стальная трубка 25 × 0.6):
-**гатлинг QEV** (главный приоритет) и шестиствольный **пистолет**. Модуль v4.4 —
-эталон соосного dump для гатлинга. Папка `mitrailleuse/` на диске есть, в текущий статус не
-входит — не править без прямой просьбы.
+**митральеза** (главный приоритет с 2026-12-24: пакет модулей v4.4 на 16 и на 19 стволов, заряжание
+только с дула) и шестиствольный **пистолет**. Гатлинг QEV (`gatling/`) заморожен — не править без
+прямой просьбы.
 
 **Сначала прочитай [`docs/status.md`](docs/status.md)**: какие файлы живые, какие ждут теста,
 какие заморожены или выброшены. Брошенные генераторы лежат в [`archive/`](archive/README.md)
@@ -27,9 +27,10 @@
 
 | Тема | Живые файлы | Документ |
 |---|---|---|
-| Гатлинг QEV (приоритет) | `gatling/fat_coax_qev.py`, `gatling/linear_breech.py`, `gatling/linear_breech_bench.py` | `docs/gatling.md` |
+| Митральеза (приоритет) | `mitrailleuse/valve_bench.py`, `valve_rotor.py`, `valve_head.py`, `drive.py`, `pack_frame.py`, `carry_mount.py`, `rear_frame.py`, `pilot_hoses.py`, `loader.py` | `docs/mitrailleuse.md` (план), `docs/rotor.md`, `docs/pack.md`, `docs/loader.md` |
+| Гатлинг QEV (заморожен) | `gatling/fat_coax_qev.py`, `gatling/linear_breech.py`, `gatling/linear_breech_bench.py` | `docs/gatling.md` |
 | Пистолет | `pistol/hammer_assembly.py`, `pistol/hammer_layout.py`, `pistol/build/` | `pistol/build/README.md` |
-| Модуль v4.4 (эталон соосного dump) | `module/stage3v4_coaxial_chamber.py`, `module/stage3v4_plates.sh` | докстринг файла |
+| Модуль v4.4 (ствол митральезы) | `module/stage3v4_coaxial_chamber.py`, `module/stage3v4_plates.sh` | докстринг файла |
 | Клапан v1.1 / v1.3 / v1.5 | `module/stage3_qev.py`, `stage3_floating_seal.py`, `stage3_vent_head.py`, `stage3_v13.py`, `stage3_v15.py` | докстринги |
 | Вес | `tools/print_mass.py` | `docs/weights.md` |
 | Тикеты для слабых моделей | `tasks/`, `tools/verify.py`, `.opencode/agents/` | `tasks/README.md`, `docs/agent-brief.md` |
@@ -74,7 +75,13 @@
   - `gatling/breech_mechanism.py` → `linear_breech.py` (`PACK_STATION`) и `feed_bench.py`
     (`FEED_BENCH_LIBRARY`, звёздочка); `breech_mechanism_sweep.py` → `breech_mechanism.py`
     с `BREECH_MECH_LIBRARY = True` (полный оборот отдельно от сборки).
-  Папку `mitrailleuse/` не трогать без прямой просьбы.
+  - `mitrailleuse/pack_frame.py` → `module/stage3v4_coaxial_chamber.py`; `carry_mount.py`, `loader.py` и
+    `rear_frame.py` → `pack_frame.py`; `rear_frame.py` → `drive.py` (`DRIVE_LIBRARY`) и `valve_head.py`
+    (до маркера `checks`); `pilot_hoses.py` → `rear_frame.py` (до маркера `drive parts in the gun`, на 16 и
+    19); `valve_head.py`, `valve_bench.py` и `drive.py` → `valve_rotor.py` (момент ротора и кулачок стоянки
+    для нагрузок привода). Вариант на 19 у `rear_frame.py` и `valve_head.py` — `HEAD_N = 19` до `exec`,
+    стенд Е — `BENCH = True`. `carry_mount.py` берёт баланс (`BALANCE`) из отчёта `rear_frame.py` числами:
+    поменял массу задней части — перепиши их.
 - Параметры — константы в начале каждого генератора, а не в `ratling/params.py` (тот только для
   селектора). Некоторые переменные можно задать до `exec` (`VALVE`, `BARREL_TUBE`, `LAYERS`,
   `OVERRIDE`): смотри `try: X / except NameError` в начале файла.
@@ -137,7 +144,8 @@ freecadcmd -c "REPO='$PWD'; exec(open('module/stage3v4_coaxial_chamber.py').read
 - Файлы со статусом «история» (`archive/`) и «заморожено» в `docs/status.md` не правь без прямой
   просьбы и не бери за основу нового. Ничего не удаляй: на старые версии ссылаются докстринги и коммиты.
 - Решения из `docs/status.md` («Принятые решения») не переоткрывай: стальной ствол, низкое
-  давление (2 бар рабочее, 5 бар расчётное), 16 и 19 стволов параллельно.
+  давление (2 бар рабочее, 5 бар расчётное), митральеза вместо гатлинга, заряжание только с дула, 16 и
+  19 стволов параллельно.
 - Сменился статус модуля (новая версия, тест прошёл, ветку бросили) — обнови `docs/status.md`
   в том же коммите. Изменил числа, которые есть в `docs/*.md`, — поправь документ.
 - Работа требует рук владельца (стендовый тест, покупка, печать или слайсинг на Mac, замер)?

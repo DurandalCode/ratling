@@ -1,0 +1,23 @@
+{
+  "id": "mitrailleuse_drive",
+  "title": "Mitrailleuse drive, bench E: crank, slip clutch, stop, one volley a pull (16 and 19)",
+  "generator": "mitrailleuse/drive.py",
+  "export": "exports/mitrailleuse_drive",
+  "parts": [
+    {"file": "stop_disc16.stl", "group": "strong", "project": "mitrailleuse_drive_strong", "brim": 5},
+    {"file": "stop_disc19.stl", "group": "strong", "project": "mitrailleuse_drive_strong", "brim": 5},
+    {"file": "gear75.stl", "group": "strong", "project": "mitrailleuse_drive_strong", "brim": 5},
+    {"file": "pinion15.stl", "group": "strong", "project": "mitrailleuse_drive_strong", "brim": 5},
+    {"file": "trip_cam.stl", "group": "strong", "brim": 5, "project": "mitrailleuse_drive_strong"},
+    {"file": "shaft_housing.stl", "group": "strong", "project": "mitrailleuse_drive_strong", "brim": 5},
+    {"file": "stop_lever.stl", "group": "strong", "project": "mitrailleuse_drive_strong", "brim": 5},
+    {"file": "trigger_arm.stl", "group": "strong", "brim": 5, "project": "mitrailleuse_drive_strong"},
+    {"file": "bevel20.stl", "group": "strong", "count": 2, "brim": 5, "project": "mitrailleuse_drive_strong"},
+    {"file": "crank.stl", "group": "strong", "brim": 5, "project": "mitrailleuse_drive_strong"},
+    {"file": "spacer_layshaft.stl", "group": "strong", "brim": 5, "project": "mitrailleuse_drive_strong"},
+    {"file": "spacer_crank.stl", "group": "strong", "brim": 5, "project": "mitrailleuse_drive_strong"},
+    {"file": "bench_base.stl", "group": "mockup", "project": "mitrailleuse_drive_bench"},
+    {"file": "bench_bevel_box.stl", "group": "mockup", "project": "mitrailleuse_drive_bench"},
+    {"file": "bench_drum.stl", "group": "mockup", "project": "mitrailleuse_drive_bench"}
+  ]
+}

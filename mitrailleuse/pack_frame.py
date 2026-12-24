@@ -87,7 +87,7 @@ RAIL = (12.0, 1.0)          # aluminium tube, OD x wall
 RAIL_R = 104.0              # rail axes off the pack's axis, the same at 16 and 19 (J is the tighter: 4.7 mm)
 RAIL_ANGLES = (45.0, 135.0, 225.0, 315.0)
 RAIL_HOLE = 12.3
-RAIL_Z0 = -246.0            # rear end: the head plate's back face (rear_frame.py, Z0 - HP_T)
+RAIL_Z0 = -118.0            # rear end: the valve plate's back face (rear_frame.py v2, ZV - its 10 mm; v1 -246)
 LUG_R = 12.5                # round the rail
 RAIL_CLEAR = 1.0            # rail to any module part, along its whole length
 GRUB = (3.4, 8.0)           # M3 grub screw: hole, length
@@ -96,7 +96,7 @@ WEB_MIN = 1.2               # thinnest web between two cuts in a plate
 BED = 256.0
 # rails: a side load at mid-span between the plates, shared by all four (the handle itself goes on plates of
 # its own into the modules, carry_mount.py)
-GUN_KG, G_LOAD = 10.0, 3.0  # the gun without the receiver (mitrailleuse_concepts.py: 9.0 kg at 19), 3 g
+GUN_KG, G_LOAD = 11.5, 3.0  # the gun without the receiver (rear_frame.py v2: 10.5 kg at 19, 11.5 with sleeves), 3 g
 RAIL_YIELD = 150.0          # MPa, 6060 / АД31 T5-T6 tube, the usual hardware-store aluminium
 DENSITY = {"solid": 1.27, "printed": 0.6, "alu": 2.70}   # PETG solid; concept's printed average; aluminium
 

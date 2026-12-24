@@ -1,11 +1,22 @@
 {
   "id": "rear_frame",
-  "title": "Mitrailleuse rear frame",
+  "title": "Mitrailleuse rear frame v2: valve head, face cam, head plate, grip with the supply cock (16 and 19)",
   "generator": "mitrailleuse/rear_frame.py",
   "export": "exports/rear_frame",
+  "note": "HEAD_N = 19 before exec writes exports/rear_frame19/. The drive's own parts (housing, gear, pinion, stop disc, trip cam, stop lever, bevels, crank, spacers) print from plates/mitrailleuse_drive.json.",
   "parts": [
-    {"file": "head_plate.stl", "group": "strong", "project": "rear_frame"},
-    {"file": "trigger_arm.stl", "group": "strong", "project": "rear_frame"},
-    {"file": "bevel_box.stl", "group": "strong", "project": "rear_frame"}
+    {"file": "head_plate16.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "valve_plate16.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "retainer16.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "cam_disc16.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "exports/rear_frame19/head_plate19.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "exports/rear_frame19/valve_plate19.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "exports/rear_frame19/retainer19.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "exports/rear_frame19/cam_disc19.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "cam_hub.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "trigger_arm.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "bevel_box.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "grip_lever.stl", "group": "strong", "project": "rear_frame_strong", "brim": 5},
+    {"file": "grip.stl", "group": "strong", "project": "rear_frame_grip", "brim": 5, "support": true}
   ]
 }
